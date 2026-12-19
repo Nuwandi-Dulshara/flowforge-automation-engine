@@ -50,7 +50,7 @@ The browser suite also verified profile editing and avatar upload and removal, s
 
 ## Local setup and handover
 
-Follow the [README](../README.md) to configure secrets and SQL principals, start Mailpit, load backend settings and run Maven and Vite. The local Express instance was `FLOWFORGE` on TCP **1568**. The test connection used Windows integrated authentication. The supplied SQL setup supports separate migration and runtime principals for routine development.
+Follow the [README](../README.md) to configure secrets and SQL principals, start Mailpit, load backend settings and run Maven and Vite. The local Express instance was `FLOWFORGE` on TCP **1568**. The test connection used Windows integrated authentication. Separately provisioned SQL migration and runtime logins remain a local setup step. Automatic approval rejected changing the instance to mixed SQL authentication and fixing its TCP port because those persistent security settings could broaden network exposure. The isolated verification used Windows authentication as installed.
 
 The default frontend and backend ports are 5173 and 8080. The browser verification used Mailpit’s normal HTTP port 8025 and SMTP port **10250**, because Windows blocked SMTP port 1025. HTTPS and production SMTP require deployment configuration and were outside the local test environment.
 
