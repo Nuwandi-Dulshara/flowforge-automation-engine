@@ -1,6 +1,28 @@
 # FlowForge
 
-FlowForge is a modular Spring Boot and React application for low-code business automation. Phase 1 provides the public site and account foundation. See the [implementation report](docs/phase-01-report.md), [API guide](docs/api.md) and [Phase 1 specification](PHASE_01_PROJECT_FOUNDATION.md).
+FlowForge is a modular Spring Boot and React application for low-code business automation. Phase 1 provides the public site and account foundation. Phase 2 adds the authenticated workspace dashboard, team management, workflow inventory and organisation. See the [implementation report](docs/phase-01-report.md), [API guide](docs/api.md) and [Phase 1 specification](PHASE_01_PROJECT_FOUNDATION.md).
+
+## Repository languages
+
+| Language | Used for |
+| --- | --- |
+| Java | Spring Boot services, security integration and backend tests |
+| TypeScript | React screens, API clients, Vite and browser tests |
+| CSS | Themes, responsive layout and dashboard styling |
+| T-SQL | SQL Server schema, constraints, indexes and migration scripts |
+| JavaScript | Frontend tooling and lint configuration |
+| HTML | Vite application entry point |
+| PowerShell | Windows environment and local development scripts |
+
+GitHub calculates the repository language breakdown from files on the default branch. [View the GitHub language breakdown](https://github.com/Nuwandi-Dulshara/flowforge-automation-engine).
+
+## Workspaces and workflows
+
+Sign in with a verified account, then create a workspace. Use the workspace switcher to move between memberships. Workspace administrators can invite members through Mailpit, manage roles and settings, and archive and restore workspaces. The current owner can transfer ownership from Team members.
+
+Create folders and tags from Workflow folders. Workflows start as inactive drafts. Use the workflow detail page to edit metadata or manage private collaborators. The dashboard reads live inventory and activity from SQL Server. Publishing, execution and scheduling become available in later phases.
+
+Flyway applies additive migrations V8–V11 at backend startup. Existing Phase 1 records and migration files are preserved. See the [Phase 2 implementation report](PHASE_02_IMPLEMENTATION_REPORT.md) for verification and [API guide](docs/api.md) for workspace endpoints.
 
 ## Tools
 
