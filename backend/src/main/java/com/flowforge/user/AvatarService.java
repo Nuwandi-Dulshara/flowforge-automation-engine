@@ -2,11 +2,10 @@ package com.flowforge.user;
 
 import com.flowforge.auth.AuthService;
 import com.flowforge.common.ApiFailure;
-import java.awt.image.BufferedImage;
+import com.flowforge.common.ImageUploads;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.slf4j.LoggerFactory;
@@ -30,7 +29,7 @@ public class AvatarService {
 
     @Transactional
     public void upload(UUID userId, MultipartFile upload) throws IOException {
-        var image = readImage(upload);
+        var image = ImageUploads.read(upload, this::invalid);
         var user = accounts.requireUser(userId, true);
         Path existing = resolve(user.avatarKey());
         String key = UUID.randomUUID() + ".png";
@@ -59,35 +58,6 @@ public class AvatarService {
             throw new ApiFailure(HttpStatus.NOT_FOUND, "AVATAR_MISSING", "An avatar has not been uploaded.");
         }
         return Files.readAllBytes(path);
-    }
-
-    private BufferedImage readImage(MultipartFile file) throws IOException {
-        if (file.isEmpty() || file.getSize() > 2_097_152) throw invalid();
-        try (var input = file.getInputStream(); var imageInput = ImageIO.createImageInputStream(input)) {
-            if (imageInput == null) throw invalid();
-            var readers = ImageIO.getImageReaders(imageInput);
-            if (!readers.hasNext()) throw invalid();
-            var reader = readers.next();
-            try {
-                var format = reader.getFormatName().toLowerCase(Locale.ROOT);
-                if (!format.equals("png") && !format.equals("jpeg")) throw invalid();
-                reader.setInput(imageInput, true, true);
-                if (reader.getWidth(0) > 1024 || reader.getHeight(0) > 1024) throw invalid();
-                var source = reader.read(0);
-                var sanitized = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
-                var graphics = sanitized.createGraphics();
-                try {
-                    graphics.drawImage(source, 0, 0, null);
-                } finally {
-                    graphics.dispose();
-                }
-                return sanitized;
-            } finally {
-                reader.dispose();
-            }
-        } catch (IOException | IllegalArgumentException failure) {
-            throw invalid();
-        }
     }
 
     private void onCompletion(Path oldFile, Path newFile) {

@@ -186,3 +186,154 @@ test('contact submits a message to the actual API', async ({ page }) => {
   expect((await response).status()).toBe(202)
   await expect(section.getByRole('status')).toHaveText('Your message was sent.')
 })
+
+test('Phase 2 workspace workflow lifecycle, organisation and isolation', async ({ page }) => {
+  test.setTimeout(150000)
+  page.setDefaultTimeout(12000)
+  const email = await register(page)
+  await login(page, email, password)
+  await page.getByLabel('Workspace name').fill('Design operations')
+  await page.getByRole('button', { name: 'Create workspace' }).click()
+  await expect(page).toHaveURL(/\/workspaces\/[^/]+\/overview/)
+  await page.getByRole('link', { name: 'Workflow folders' }).click()
+  await page.getByRole('button', { name: 'New folder' }).click()
+  await page.getByRole('dialog').getByLabel('Name').fill('Intake')
+  await page.getByRole('button', { name: 'Save folder' }).click()
+  await expect(page.getByRole('button', { name: 'Intake' })).toBeVisible()
+  await page.getByRole('button', { name: 'New tag' }).click()
+  await page.getByRole('dialog').getByLabel('Name').fill('Design')
+  await page.getByRole('button', { name: 'Save tag' }).click()
+  await expect(page.getByRole('link', { name: 'Design' })).toBeVisible()
+  await page.getByRole('link', { name: 'Create workflow' }).click()
+  const create = page.getByRole('dialog', { name: 'Create workflow' })
+  await create.getByLabel('Name').fill('Intake review')
+  await create.getByLabel('Folder').selectOption({ label: 'Intake' })
+  await create.getByLabel('Design').check()
+  await create.getByRole('button', { name: 'Create workflow' }).click()
+  await expect(page.getByRole('heading', { name: 'Intake review' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add to favourites' }).click()
+  await page.getByRole('link', { name: 'Favourites' }).click()
+  await page.getByRole('link', { name: 'Intake review' }).click()
+  await page.getByRole('button', { name: 'Edit workflow' }).click()
+  await page.getByRole('dialog').getByLabel('Name').fill('Review requests')
+  await page.getByRole('button', { name: 'Save workflow' }).click()
+  await expect(page.getByRole('heading', { name: 'Review requests' })).toBeVisible()
+  await page.getByRole('button', { name: 'Duplicate' }).click()
+  await expect(page.getByRole('heading', { name: 'Review requests (copy)' })).toBeVisible()
+  await page.getByRole('button', { name: 'Move to trash' }).click()
+  await page.getByRole('button', { name: 'Confirm' }).click()
+  await page.getByRole('link', { name: 'All workflows', exact: true }).last().click()
+  await page.getByRole('button', { name: 'Trash', exact: true }).click()
+  await page.getByRole('button', { name: 'Restore', exact: true }).click()
+  await expect(page.getByText('Workflow restored', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'New workspace' }).click()
+  await page.getByLabel('Workspace name').fill('Independent space')
+  await page.getByRole('button', { name: 'Create workspace' }).click()
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(
+    'Independent space',
+  )
+  await expect(page.getByText('Execution trends', { exact: false })).toBeVisible()
+  await page.getByRole('link', { name: 'All workflows', exact: true }).click()
+  await expect(page.getByText('No workflows match these filters.')).toBeVisible()
+  await page
+    .getByRole('combobox', { name: 'Workspace', exact: true })
+    .selectOption({ label: 'Design operations' })
+  await expect(page.getByRole('link', { name: /2 Total workflows/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Customize dashboard' }).click()
+  const preferences = page.getByRole('dialog', { name: 'Customize dashboard' })
+  await preferences.getByRole('combobox', { name: 'Activity time zone' }).selectOption('UTC')
+  await preferences.getByRole('button', { name: 'Move Recent activity up' }).click()
+  await preferences.getByRole('button', { name: 'Save dashboard' }).click()
+  await expect(page.getByText('Dashboard updated', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('link', { name: /2 Total workflows/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Customize dashboard' }).click()
+  await expect(preferences.getByRole('combobox', { name: 'Activity time zone' })).toHaveValue('UTC')
+  await expect(preferences.getByRole('listitem').first()).toContainText('Recent activity')
+  await preferences.getByRole('button', { name: 'Move Workflow inventory up' }).click()
+  await preferences.getByRole('button', { name: 'Save dashboard' }).click()
+  await expect(preferences).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [1440, 1024, 768, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+  const drawer = page.getByRole('button', { name: 'Open workspace navigation' })
+  await drawer.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog', { name: 'Workspace navigation' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeFocused()
+  await page.getByLabel('Colour theme').selectOption('dark')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.screenshot({ path: 'test-results/phase2-dashboard-mobile-dark.png', fullPage: true })
+  await page.setViewportSize({ width: 1440, height: 960 })
+  await page.getByLabel('Colour theme').selectOption('light')
+  await expect(page.locator('.ff-sidebar > .ff-row strong')).toHaveCSS('color', 'rgb(15, 23, 42)')
+  await page.screenshot({ path: 'test-results/phase2-dashboard-desktop-light.png', fullPage: true })
+})
+
+test('Phase 2 Mailpit invitation acceptance and viewer authorization', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150000)
+  const guest = await browser.newPage({
+    baseURL: process.env.E2E_WEB_URL ?? 'http://localhost:5173',
+  })
+  try {
+    const invitedEmail = await register(guest)
+    const ownerEmail = await register(page)
+    await login(page, ownerEmail, password)
+    await page.getByLabel('Workspace name').fill('Invite acceptance')
+    await page.getByRole('button', { name: 'Create workspace' }).click()
+    await page.getByRole('link', { name: 'Team members' }).click()
+    await page.getByRole('button', { name: 'Invite member' }).click()
+    await page.getByRole('dialog').getByLabel('Email').fill(invitedEmail)
+    await page.getByRole('button', { name: 'Send invitation' }).click()
+    await expect(page.getByText('Invitation sent', { exact: true })).toBeVisible()
+    let url = ''
+    await expect
+      .poll(
+        async () => {
+          const inbox = await page.request.get(
+            mailbox + '/api/v1/search?query=' + encodeURIComponent('to:' + invitedEmail),
+          )
+          if (!inbox.ok()) return false
+          const { messages } = (await inbox.json()) as { messages: { ID: string }[] }
+          for (const { ID } of messages ?? []) {
+            const result = await page.request.get(mailbox + '/api/v1/message/' + ID)
+            if (!result.ok()) continue
+            const { Text } = (await result.json()) as { Text?: string }
+            url = Text?.match(/https?:\/\/\S+\/app\/invitations\/accept#token=\S+/)?.[0] ?? ''
+            if (url) return true
+          }
+          return false
+        },
+        { timeout: 25000 },
+      )
+      .toBe(true)
+    const target = new URL(url)
+    await guest.goto(target.pathname + target.hash)
+    await expect(guest).toHaveURL(/\/login\?returnTo=/)
+    await guest.getByLabel('Email', { exact: true }).fill(invitedEmail)
+    await guest.getByLabel('Password', { exact: true }).fill(password)
+    const loginResponse = guest.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/v1/auth/login') && response.request().method() === 'POST',
+    )
+    await guest.getByRole('button', { name: 'Sign in', exact: true }).click()
+    const { accessToken } = await (await loginResponse).json()
+    await guest.getByRole('button', { name: 'Accept invitation' }).click()
+    await expect(guest).toHaveURL(/\/workspaces\/[^/]+\/overview/)
+    await expect(guest.getByRole('link', { name: 'Create workflow' })).toHaveCount(0)
+    const workspace = new URL(guest.url()).pathname.split('/')[3]
+    const denied = await guest.request.post('/api/v1/workspaces/' + workspace + '/workflows', {
+      headers: { Authorization: 'Bearer ' + accessToken },
+      data: { name: 'Forbidden draft', visibility: 'SHARED' },
+    })
+    expect(denied.status()).toBe(403)
+  } finally {
+    await guest.close()
+  }
+})

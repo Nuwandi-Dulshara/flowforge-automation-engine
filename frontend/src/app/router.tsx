@@ -59,10 +59,17 @@ function Protected() {
     }
   }
   const status = useSession((state) => state.status)
-  const { pathname, search } = useLocation()
+  const { pathname, search, hash } = useLocation()
   useEffect(() => {
     if (status === 'checking') void restoreSession()
   }, [status])
+  useEffect(() => {
+    if (status !== 'signed-out' || pathname !== '/app/invitations/accept') return
+    const token = new URLSearchParams(hash.slice(1)).get('token')
+    if (token) sessionStorage.setItem('flowforge.invitation', token)
+    void navigate('/login?returnTo=' + encodeURIComponent(pathname), { replace: true })
+  }, [status, pathname, hash, navigate])
+  if (status === 'signed-out' && pathname === '/app/invitations/accept') return null
   if (status === 'checking')
     return (
       <main id="content" className="narrow" role="status">
@@ -84,15 +91,32 @@ function Protected() {
       </main>
     )
   if (status === 'signed-out')
-    return <Navigate replace to={'/login?returnTo=' + encodeURIComponent(pathname + search)} />
+    return (
+      <Navigate replace to={'/login?returnTo=' + encodeURIComponent(pathname + search + hash)} />
+    )
   return (
     <>
       <header className="shell app-nav">
         <Link to="/app">FlowForge</Link>
-        <Link to="/app/profile">Profile</Link>
-        <Link to="/app/security">Security</Link>
-        {useSession.getState().session?.user.roles.includes('SUPER_ADMIN') && (
-          <Link to="/app/admin/users">Users</Link>
+        {pathname.startsWith('/app/workspaces/') ? (
+          <details className="app-account-menu">
+            <summary>{useSession.getState().session?.user.displayName ?? 'Account'}</summary>
+            <nav aria-label="Account">
+              <Link to="/app/profile">Profile</Link>
+              <Link to="/app/security">Security</Link>
+              {useSession.getState().session?.user.roles.includes('SUPER_ADMIN') && (
+                <Link to="/app/admin/users">Users</Link>
+              )}
+            </nav>
+          </details>
+        ) : (
+          <>
+            <Link to="/app/profile">Profile</Link>
+            <Link to="/app/security">Security</Link>
+            {useSession.getState().session?.user.roles.includes('SUPER_ADMIN') && (
+              <Link to="/app/admin/users">Users</Link>
+            )}
+          </>
         )}
         <ThemeToggle />
         <button
@@ -106,17 +130,6 @@ function Protected() {
       </header>
       <Outlet />
     </>
-  )
-}
-
-function Welcome() {
-  const user = useSession((state) => state.session?.user)
-  return (
-    <main id="content" className="narrow panel">
-      <h1>Welcome, {user?.displayName}</h1>
-      <p>Manage your FlowForge account and security settings.</p>
-      <Link to="/app/profile">Open profile</Link>
-    </main>
   )
 }
 
@@ -164,7 +177,24 @@ export const router = createBrowserRouter([
         path: 'app',
         element: <Protected />,
         children: [
-          { index: true, element: <Welcome /> },
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('../features/platform/WorkspaceShell')).WorkspaceStart,
+            }),
+          },
+          {
+            path: 'workspaces/:workspaceId/:page?/:workflowId?',
+            lazy: async () => ({
+              Component: (await import('../features/platform/WorkspaceShell')).WorkspaceShell,
+            }),
+          },
+          {
+            path: 'invitations/accept',
+            lazy: async () => ({
+              Component: (await import('../features/platform/WorkspaceShell')).AcceptInvitation,
+            }),
+          },
           {
             path: 'profile',
             lazy: async () => ({

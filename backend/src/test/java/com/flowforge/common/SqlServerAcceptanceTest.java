@@ -12,6 +12,18 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named = "TEST_DB_URL", matches = ".+")
 class SqlServerAcceptanceTest {
     @Test
+    @EnabledIfEnvironmentVariable(named = "TEST_FRESH_DB_URL", matches = "(?i).*;databaseName=FlowForge_Phase2_Fresh(?:;.*)?")
+    void migratesFreshSqlServerDatabase() {
+        var url = System.getenv("TEST_FRESH_DB_URL");
+        var flyway = Flyway.configure().dataSource(url, System.getenv("TEST_DB_USERNAME"),
+                System.getenv("TEST_DB_PASSWORD")).cleanDisabled(true).load();
+        flyway.migrate();
+        flyway.validate();
+        assertEquals("11", flyway.info().current().getVersion().getVersion());
+        assertEquals(0, flyway.migrate().migrationsExecuted);
+    }
+
+    @Test
     void migratesAndRejectsDuplicateNormalizedEmail() throws SQLException {
         var url = System.getenv("TEST_DB_URL");
         var username = System.getenv("TEST_DB_USERNAME");
