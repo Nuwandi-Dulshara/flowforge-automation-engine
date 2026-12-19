@@ -1,0 +1,21 @@
+meta {
+  name: Admin update status
+  type: http
+  seq: 32
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/admin/users/{{userId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "active": false
+  }
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Update profile
+  type: http
+  seq: 17
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/users/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "displayName": "{{displayName}}"
+  }
+}

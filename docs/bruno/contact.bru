@@ -1,0 +1,20 @@
+meta {
+  name: Contact
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/public/contact
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "{{displayName}}",
+    "email": "{{email}}",
+    "subject": "Local API test",
+    "message": "Contact form acceptance request"
+  }
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Remove avatar
+  type: http
+  seq: 20
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/users/me/avatar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

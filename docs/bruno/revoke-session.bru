@@ -1,0 +1,15 @@
+meta {
+  name: Revoke session
+  type: http
+  seq: 23
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/users/me/sessions/{{sessionId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

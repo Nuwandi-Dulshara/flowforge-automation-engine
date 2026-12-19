@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL}
+    username: ${TEST_DB_USERNAME:}
+    password: ${TEST_DB_PASSWORD:}
+flowforge:
+  allowed-origins: http://localhost:5173
+
+FLOWFORGE_SECURE_COOKIES: false

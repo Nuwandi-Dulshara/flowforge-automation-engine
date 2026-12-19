@@ -1,0 +1,9 @@
+server:
+  forward-headers-strategy: framework
+spring:
+  mail:
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.required: true

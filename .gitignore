@@ -1,0 +1,14 @@
+.phase-tools/
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+var/

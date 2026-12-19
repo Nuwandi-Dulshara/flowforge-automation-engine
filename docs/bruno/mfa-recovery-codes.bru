@@ -1,0 +1,22 @@
+meta {
+  name: MFA recovery codes
+  type: http
+  seq: 29
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/me/mfa/recovery-codes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "currentPassword": "{{password}}",
+    "code": "{{mfaCode}}"
+  }
+}

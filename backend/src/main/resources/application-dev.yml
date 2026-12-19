@@ -1,0 +1,9 @@
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+flowforge:
+  allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:5173}
+
+FLOWFORGE_SECURE_COOKIES: false

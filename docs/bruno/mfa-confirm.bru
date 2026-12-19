@@ -1,0 +1,21 @@
+meta {
+  name: MFA confirm
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/me/mfa/confirm
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "{{mfaCode}}"
+  }
+}

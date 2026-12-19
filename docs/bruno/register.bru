@@ -1,0 +1,19 @@
+meta {
+  name: Register
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "displayName": "{{displayName}}",
+    "email": "{{email}}",
+    "password": "{{password}}"
+  }
+}

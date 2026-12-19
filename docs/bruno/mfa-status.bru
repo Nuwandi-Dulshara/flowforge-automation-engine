@@ -1,0 +1,15 @@
+meta {
+  name: MFA status
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/me/mfa
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

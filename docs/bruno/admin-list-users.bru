@@ -1,0 +1,15 @@
+meta {
+  name: Admin list users
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/users?page=0&size=25
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

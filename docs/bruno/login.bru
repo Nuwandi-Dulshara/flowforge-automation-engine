@@ -1,0 +1,29 @@
+meta {
+  name: Login
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{email}}",
+    "password": "{{password}}",
+    "rememberMe": false
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body.accessToken) bru.setVar('accessToken', body.accessToken);
+  if (body.challengeId) bru.setVar('challengeId', body.challengeId);
+}

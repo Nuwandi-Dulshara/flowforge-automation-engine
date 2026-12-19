@@ -1,0 +1,21 @@
+meta {
+  name: MFA setup
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/me/mfa/setup
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "currentPassword": "{{password}}"
+  }
+}
