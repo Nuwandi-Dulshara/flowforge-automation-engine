@@ -138,13 +138,14 @@ jobs:
           name: integration-test-results
           path: backend/target/surefire-reports/TEST-*.xml
       - name: Verify recovery to a separate database
+        shell: bash
         run: |
           docker cp scripts/Verify-FlowForgeRestore.sql flowforge-ci-sql:/tmp/verify-restore.sql
           SQLCMDPASSWORD="$TEST_DB_PASSWORD" docker exec --env SQLCMDPASSWORD flowforge-ci-sql \
             /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -W -h -1 -i /tmp/verify-restore.sql \
             | tee "$RUNNER_TEMP/flowforge-restore.log"
-          restored=$(awk '/^FlowForge_Restore_[0-9a-f]+ / { print $1 }' "$RUNNER_TEMP/flowforge-restore.log")
-          [[ "$restored" =~ ^FlowForge_Restore_[0-9a-f]{32}$ ]]
+          restored=$(awk '/^FlowForge_Restore_[0-9A-Fa-f]+ / { print $1 }' "$RUNNER_TEMP/flowforge-restore.log")
+          [[ "$restored" =~ ^FlowForge_Restore_[0-9A-Fa-f]{32}$ ]]
           echo "TEST_DB_URL=${TEST_DB_URL/databaseName=FlowForge_Test/databaseName=$restored}" >> "$GITHUB_ENV"
       - name: Install browsers and frontend dependencies
         working-directory: frontend
