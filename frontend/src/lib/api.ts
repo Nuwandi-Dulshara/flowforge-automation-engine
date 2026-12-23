@@ -41,7 +41,8 @@ export async function api<T>(path: string, options: RequestInit = {}, token?: st
       : {}
     throw new ApiError(response.status, problem)
   }
-  if (response.headers.get('Content-Type')?.startsWith('image/'))
+  const contentType = response.headers.get('Content-Type')
+  if (contentType?.startsWith('image/') || contentType?.startsWith('text/csv'))
     return response.blob() as Promise<T>
   if (response.status === 204 || !response.headers.get('Content-Type')?.includes('json'))
     return undefined as T

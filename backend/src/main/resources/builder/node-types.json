@@ -1,0 +1,1862 @@
+[
+  {
+    "type": "MANUAL_TRIGGER",
+    "category": "Triggers",
+    "name": "Manual Trigger",
+    "description": "Start a workflow from this event.",
+    "color": "#7C3AED",
+    "inputs": [],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "exampleInput",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "inputSchema",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "SCHEDULE_TRIGGER",
+    "category": "Triggers",
+    "name": "Schedule Trigger",
+    "description": "Start this workflow from a matching workspace integration.",
+    "color": "#7C3AED",
+    "inputs": [],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "scheduleType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "cron",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "timeZone",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "start",
+        "kind": "date",
+        "required": false
+      },
+      {
+        "key": "end",
+        "kind": "date",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "WEBHOOK_TRIGGER",
+    "category": "Triggers",
+    "name": "Webhook Trigger",
+    "description": "Start this workflow from a matching workspace integration.",
+    "color": "#7C3AED",
+    "inputs": [],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "method",
+        "kind": "method",
+        "required": false
+      },
+      {
+        "key": "path",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "authentication",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "requestSchema",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "EMAIL_TRIGGER",
+    "category": "Triggers",
+    "name": "Email Trigger",
+    "description": "Start a workflow from this event.",
+    "color": "#7C3AED",
+    "inputs": [],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "mailbox",
+        "kind": "text",
+        "required": true
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "DATABASE_POLLING_TRIGGER",
+    "category": "Triggers",
+    "name": "Database Polling Trigger",
+    "description": "Start a workflow from this event.",
+    "color": "#7C3AED",
+    "inputs": [],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "table",
+        "kind": "text",
+        "required": true
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "IF_ELSE",
+    "category": "Logic",
+    "name": "If Else",
+    "description": "Control how data moves through the graph.",
+    "color": "#D97706",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "true",
+      "false"
+    ],
+    "fields": [
+      {
+        "key": "leftOperand",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "operator",
+        "kind": "operator",
+        "required": true
+      },
+      {
+        "key": "rightOperand",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "dataType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "conditions",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "combinator",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "SWITCH",
+    "category": "Logic",
+    "name": "Switch",
+    "description": "Control how data moves through the graph.",
+    "color": "#D97706",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "default"
+    ],
+    "fields": [
+      {
+        "key": "expression",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "cases",
+        "kind": "json",
+        "required": true
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "FILTER",
+    "category": "Logic",
+    "name": "Filter",
+    "description": "Control how data moves through the graph.",
+    "color": "#D97706",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "expression",
+        "kind": "text",
+        "required": true
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "LOOP",
+    "category": "Logic",
+    "name": "Loop",
+    "description": "Control how data moves through the graph.",
+    "color": "#D97706",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "collection",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "bodyWorkflowId",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "mode",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "count",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "maxIterations",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "condition",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "PARALLEL",
+    "category": "Logic",
+    "name": "Parallel",
+    "description": "Run independent child workflows concurrently and collect their outcomes.",
+    "color": "#D97706",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "branches",
+        "kind": "json",
+        "required": true
+      },
+      {
+        "key": "failurePolicy",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "MERGE",
+    "category": "Logic",
+    "name": "Merge",
+    "description": "Control how data moves through the graph.",
+    "color": "#D97706",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "strategy",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "HTTP_REQUEST",
+    "category": "Actions",
+    "name": "HTTP Request",
+    "description": "Send an HTTP request and use the response in your workflow.",
+    "color": "#3B82F6",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "method",
+        "kind": "method",
+        "required": true
+      },
+      {
+        "key": "url",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "headers",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "query",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "body",
+        "kind": "textarea",
+        "required": false
+      },
+      {
+        "key": "authentication",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "timeout",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "retries",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "contentType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "responseType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "safeToRepeat",
+        "kind": "boolean",
+        "required": false
+      },
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "jsonBody",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "pathParameters",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "followRedirects",
+        "kind": "boolean",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "SEND_WEBHOOK",
+    "category": "Actions",
+    "name": "Send Webhook",
+    "description": "Send a workflow event to an external webhook endpoint.",
+    "color": "#3B82F6",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "method",
+        "kind": "method",
+        "required": true
+      },
+      {
+        "key": "url",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "headers",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "query",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "body",
+        "kind": "textarea",
+        "required": false
+      },
+      {
+        "key": "authentication",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "timeout",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "retries",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "contentType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "responseType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "safeToRepeat",
+        "kind": "boolean",
+        "required": false
+      },
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "jsonBody",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "pathParameters",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "eventId",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "signingCredentialRef",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "followRedirects",
+        "kind": "boolean",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "SEND_EMAIL",
+    "category": "Actions",
+    "name": "Send Email",
+    "description": "Send a plain text or HTML email using the configured SMTP relay.",
+    "color": "#2563EB",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "recipient",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "cc",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "bcc",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "subject",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "body",
+        "kind": "textarea",
+        "required": false
+      },
+      {
+        "key": "contentType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "attachments",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "templateRef",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "EXECUTE_SCRIPT",
+    "category": "Actions",
+    "name": "Execute Script",
+    "description": "Configure an action for future execution.",
+    "color": "#2563EB",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "source",
+        "kind": "lua",
+        "required": true
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "JSON_PARSER",
+    "category": "Data Transformation",
+    "name": "JSON Parser",
+    "description": "Configure json parser for this workflow.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "source",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "CSV_PARSER",
+    "category": "Data Transformation",
+    "name": "CSV Parser",
+    "description": "Configure csv parser for this workflow.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "source",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "delimiter",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "JSON_TO_CSV",
+    "category": "Data Transformation",
+    "name": "JSON to CSV",
+    "description": "Convert dataset records to CSV text.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "delimiter",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "CSV_TO_JSON",
+    "category": "Data Transformation",
+    "name": "CSV to JSON",
+    "description": "Convert CSV text to records using a header row.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "source",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "delimiter",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "DATA_FILTER",
+    "category": "Data Transformation",
+    "name": "Data Filter",
+    "description": "Keep records that match configured conditions.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "conditions",
+        "kind": "json",
+        "required": true
+      },
+      {
+        "key": "combinator",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "DATASET_SPLIT",
+    "category": "Data Transformation",
+    "name": "Dataset Split",
+    "description": "Split records into batches, field groups or individual items.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "batchSize",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "field",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "DATASET_MERGE",
+    "category": "Data Transformation",
+    "name": "Dataset Merge",
+    "description": "Append or join the left and right datasets.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "leftField",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "rightField",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "STRING_TRANSFORMATION",
+    "category": "Data Transformation",
+    "name": "String Transformation",
+    "description": "Transform a scalar text value.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "value",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "argument",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "replacement",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "start",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "end",
+        "kind": "number",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "MATHEMATICAL_TRANSFORMATION",
+    "category": "Data Transformation",
+    "name": "Mathematical Transformation",
+    "description": "Calculate a result using decimal arithmetic.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "value",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "operand",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "precision",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "roundingMode",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "DATE_TRANSFORMATION",
+    "category": "Data Transformation",
+    "name": "Date Transformation",
+    "description": "Parse, format or calculate using ISO dates and time zones.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "value",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "operand",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "inputFormat",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "outputFormat",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "timezone",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "DATA_TYPE_CONVERSION",
+    "category": "Data Transformation",
+    "name": "Data Type Conversion",
+    "description": "Convert a value to a selected data type.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "targetType",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "value",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "strict",
+        "kind": "boolean",
+        "required": false
+      },
+      {
+        "key": "defaultValue",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "SORT",
+    "category": "Data Transformation",
+    "name": "Sort",
+    "description": "Configure sort for this workflow.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "field",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "direction",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "MAP",
+    "category": "Data Transformation",
+    "name": "Map",
+    "description": "Configure map for this workflow.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "mappings",
+        "kind": "json",
+        "required": true
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "AGGREGATE",
+    "category": "Data Transformation",
+    "name": "Aggregate",
+    "description": "Configure aggregate for this workflow.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "field",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": true
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "REMOVE_DUPLICATES",
+    "category": "Data Transformation",
+    "name": "Remove Duplicates",
+    "description": "Configure remove duplicates for this workflow.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "field",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "DATA_VALIDATION",
+    "category": "Data Transformation",
+    "name": "Data Validation",
+    "description": "Validate records and optionally route invalid data to the error output.",
+    "color": "#0F766E",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output",
+      "error"
+    ],
+    "fields": [
+      {
+        "key": "schema",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "rules",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "onFailure",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "SELECT_RECORDS",
+    "category": "Database",
+    "name": "Select Records",
+    "description": "Configure select records for this workflow.",
+    "color": "#047857",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "table",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "columns",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "filters",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "parameters",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "INSERT_RECORD",
+    "category": "Database",
+    "name": "Insert Record",
+    "description": "Configure insert record for this workflow.",
+    "color": "#047857",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "table",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "columns",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "filters",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "parameters",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "UPDATE_RECORD",
+    "category": "Database",
+    "name": "Update Record",
+    "description": "Configure update record for this workflow.",
+    "color": "#047857",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "table",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "columns",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "filters",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "parameters",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "DELETE_RECORD",
+    "category": "Database",
+    "name": "Delete Record",
+    "description": "Configure delete record for this workflow.",
+    "color": "#047857",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "table",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "columns",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "filters",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "parameters",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "EXECUTE_STORED_PROCEDURE",
+    "category": "Database",
+    "name": "Execute Stored Procedure",
+    "description": "Configure execute stored procedure for this workflow.",
+    "color": "#047857",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "connectionRef",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "operation",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "table",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "columns",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "filters",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "parameters",
+        "kind": "json",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "LUA_SCRIPT",
+    "category": "Lua Scripts",
+    "name": "Lua Script",
+    "description": "Configure lua script for this workflow.",
+    "color": "#4F46E5",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "scriptName",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "source",
+        "kind": "lua",
+        "required": true
+      },
+      {
+        "key": "retryPolicy",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "description",
+        "kind": "textarea",
+        "required": false
+      },
+      {
+        "key": "exampleInput",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "outputSchema",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "timeout",
+        "kind": "number",
+        "required": false
+      }
+    ],
+    "availability": "ISOLATED_LUA"
+  },
+  {
+    "type": "EXPRESSION_EVALUATOR",
+    "category": "Lua Scripts",
+    "name": "Expression Evaluator",
+    "description": "Configure expression evaluator for this workflow.",
+    "color": "#4F46E5",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "expression",
+        "kind": "text",
+        "required": true
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "READ_FILE",
+    "category": "Files",
+    "name": "Read File",
+    "description": "Configure read file for this workflow.",
+    "color": "#475569",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "path",
+        "kind": "text",
+        "required": true
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "WRITE_FILE",
+    "category": "Files",
+    "name": "Write File",
+    "description": "Configure write file for this workflow.",
+    "color": "#475569",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "path",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "contents",
+        "kind": "textarea",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "CSV_EXPORT",
+    "category": "Files",
+    "name": "CSV Export",
+    "description": "Configure csv export for this workflow.",
+    "color": "#475569",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "path",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "delimiter",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "EMAIL_NOTIFICATION",
+    "category": "Notifications",
+    "name": "Email Notification",
+    "description": "Configure email notification for this workflow.",
+    "color": "#BE185D",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "destination",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "message",
+        "kind": "textarea",
+        "required": true
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "SLACK_NOTIFICATION",
+    "category": "Notifications",
+    "name": "Slack Notification",
+    "description": "Configure slack notification for this workflow.",
+    "color": "#BE185D",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "destination",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "message",
+        "kind": "textarea",
+        "required": true
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "DISCORD_NOTIFICATION",
+    "category": "Notifications",
+    "name": "Discord Notification",
+    "description": "Configure discord notification for this workflow.",
+    "color": "#BE185D",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "destination",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "message",
+        "kind": "textarea",
+        "required": true
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "TELEGRAM_NOTIFICATION",
+    "category": "Notifications",
+    "name": "Telegram Notification",
+    "description": "Configure telegram notification for this workflow.",
+    "color": "#BE185D",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "destination",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "message",
+        "kind": "textarea",
+        "required": true
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "MICROSOFT_TEAMS_NOTIFICATION",
+    "category": "Notifications",
+    "name": "Microsoft Teams Notification",
+    "description": "Configure microsoft teams notification for this workflow.",
+    "color": "#BE185D",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "destination",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "message",
+        "kind": "textarea",
+        "required": true
+      },
+      {
+        "key": "credentialRef",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "DELAY",
+    "category": "Utilities",
+    "name": "Delay",
+    "description": "Configure delay for this workflow.",
+    "color": "#7C3AED",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "duration",
+        "kind": "number",
+        "required": true
+      },
+      {
+        "key": "unit",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "scheduledAt",
+        "kind": "date",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "DATE_FORMATTER",
+    "category": "Utilities",
+    "name": "Date Formatter",
+    "description": "Configure date formatter for this workflow.",
+    "color": "#7C3AED",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "value",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "pattern",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "timeZone",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "SET_VARIABLE",
+    "category": "Utilities",
+    "name": "Set Variable",
+    "description": "Configure set variable for this workflow.",
+    "color": "#7C3AED",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "variableName",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "variableType",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "value",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "sourceExpression",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "GENERATE_UUID",
+    "category": "Utilities",
+    "name": "Generate UUID",
+    "description": "Configure generate uuid for this workflow.",
+    "color": "#7C3AED",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "variableName",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "LOG_MESSAGE",
+    "category": "Utilities",
+    "name": "Log Message",
+    "description": "Configure log message for this workflow.",
+    "color": "#7C3AED",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "message",
+        "kind": "textarea",
+        "required": true
+      },
+      {
+        "key": "level",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "RETRY",
+    "category": "Error Handling",
+    "name": "Retry",
+    "description": "Configure retry for this workflow.",
+    "color": "#DC2626",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "attempts",
+        "kind": "number",
+        "required": true
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "STOP_WORKFLOW",
+    "category": "Error Handling",
+    "name": "Stop Workflow",
+    "description": "Configure stop workflow for this workflow.",
+    "color": "#DC2626",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [],
+    "fields": [
+      {
+        "key": "reason",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  },
+  {
+    "type": "ERROR_BRANCH",
+    "category": "Error Handling",
+    "name": "Error Branch",
+    "description": "Configure error branch for this workflow.",
+    "color": "#DC2626",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "message",
+        "kind": "text",
+        "required": false
+      }
+    ],
+    "availability": "DESIGN_ONLY"
+  },
+  {
+    "type": "EXECUTE_ANOTHER_WORKFLOW",
+    "category": "Sub-workflows",
+    "name": "Execute Another Workflow",
+    "description": "Configure execute another workflow for this workflow.",
+    "color": "#0369A1",
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "fields": [
+      {
+        "key": "workflowId",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "inputMappings",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "outputMappings",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "wait",
+        "kind": "boolean",
+        "required": false
+      }
+    ],
+    "availability": "MANUAL_RUNTIME"
+  }
+]

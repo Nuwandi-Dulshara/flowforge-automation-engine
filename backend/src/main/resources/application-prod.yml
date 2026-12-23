@@ -1,6 +1,9 @@
 server:
   forward-headers-strategy: framework
+  shutdown: graceful
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   mail:
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}

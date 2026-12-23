@@ -1,0 +1,334 @@
+.wb-page {
+  padding: 0 0.8rem 1rem;
+}
+.wb-editor {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--foreground);
+  overflow: hidden;
+}
+.wb-full {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: auto;
+  border-radius: 0;
+}
+.wb-header,
+.wb-tool,
+.wb-footer {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.wb-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--primary) 12%, var(--card)),
+    var(--card)
+  );
+}
+.wb-header h1 {
+  font-size: clamp(1.4rem, 3vw, 2.15rem);
+  margin: 0.25rem 0;
+}
+.wb-header small {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.25rem;
+  text-transform: capitalize;
+}
+.wb-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.wb-editor :is(button, select, input:not([type='checkbox']), textarea, summary) {
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+}
+.wb-editor button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--primary) 16%, var(--card));
+}
+.wb-editor button.wb-primary {
+  color: white;
+  background: #6d28d9;
+  border-color: #6d28d9;
+  font-weight: 650;
+}
+.wb-editor button:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.wb-editor summary {
+  cursor: pointer;
+  list-style: none;
+}
+.wb-header details {
+  position: relative;
+}
+.wb-menu {
+  position: absolute;
+  right: 0;
+  z-index: 12;
+  min-width: 185px;
+  display: grid;
+  gap: 0.35rem;
+  background: var(--card);
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 26px #0002;
+}
+.wb-body {
+  display: flex;
+  min-width: 0;
+  height: clamp(530px, 70vh, 900px);
+}
+.wb-library,
+.wb-settings {
+  width: 235px;
+  flex: none;
+  padding: 0.85rem;
+  overflow: auto;
+  border-right: 1px solid var(--border);
+}
+.wb-settings {
+  width: 285px;
+  border-right: 0;
+  border-left: 1px solid var(--border);
+}
+.wb-editor h2 {
+  font-size: 1.08rem;
+  margin: 0.3rem 0 0.65rem;
+}
+.wb-library input {
+  width: 100%;
+}
+.wb-library details {
+  margin-top: 0.55rem;
+}
+.wb-library-item {
+  display: flex;
+  gap: 0.2rem;
+  margin-top: 0.25rem;
+}
+.wb-library-item button:first-child {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 0.5rem;
+  flex: 1;
+}
+.wb-library-item i {
+  display: block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  flex: none;
+}
+.wb-library-item small,
+.wb-inspector small {
+  display: block;
+  color: var(--muted);
+}
+.wb-settings label {
+  display: block;
+  margin: 0.65rem 0;
+}
+.wb-settings :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  width: 100%;
+  margin: 0.24rem 0;
+}
+.wb-settings textarea {
+  min-height: 4rem;
+}
+.wb-settings pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    0.84rem 'JetBrains Mono',
+    monospace;
+}
+.wb-canvas {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background: var(--background);
+}
+.wb-canvas .react-flow__controls button {
+  border-radius: 0;
+  padding: 4px;
+}
+.wb-empty {
+  position: absolute;
+  inset: 28% 1rem auto;
+  margin: auto;
+  max-width: 320px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+  padding: 1.25rem;
+  box-shadow: 0 10px 30px #1822431c;
+}
+.wb-node {
+  width: 230px;
+  min-height: 120px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--card);
+  box-shadow: 0 8px 25px #10152c2b;
+  overflow: visible;
+}
+.wb-node header {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  background: linear-gradient(105deg, var(--node-color), #382365);
+  color: white;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px 12px 0 0;
+  font-weight: 650;
+}
+.wb-node :is(strong, small) {
+  display: block;
+  padding: 0.3rem 0.7rem 0;
+  overflow-wrap: anywhere;
+}
+.wb-node small {
+  color: var(--muted);
+}
+.wb-node footer {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  padding: 0.35rem 0.7rem;
+}
+.wb-node footer span {
+  color: var(--muted);
+  background: var(--background);
+  border-radius: 5px;
+  padding: 0.08rem 0.25rem;
+}
+.wb-node.selected {
+  outline: 2px solid var(--primary);
+}
+.wb-node.invalid {
+  border-color: #ef4444;
+}
+.wb-node.muted {
+  opacity: 0.6;
+}
+.wb-node .react-flow__handle {
+  width: 12px;
+  height: 12px;
+  background: var(--node-color);
+  border: 2px solid var(--card);
+}
+.wb-note,
+.wb-group {
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--object-color);
+  background: color-mix(in srgb, var(--object-color) 15%, var(--card));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wb-group {
+  background: color-mix(in srgb, var(--object-color) 12%, transparent);
+  font-weight: 650;
+}
+.wb-note svg {
+  margin-bottom: 0.2rem;
+}
+.wb-field-issue {
+  border-left: 3px solid #ef4444;
+  padding-left: 0.35rem;
+}
+.wb-validation {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  max-height: 180px;
+  overflow: auto;
+}
+.wb-validation > button {
+  display: block;
+  margin: 0.25rem 0;
+  text-align: left;
+}
+.wb-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-bottom: 0;
+}
+.wb-code.expanded {
+  position: fixed;
+  inset: 0.5rem;
+  z-index: 40;
+  padding: 1rem;
+  background: var(--card);
+}
+@media (max-width: 1050px) {
+  .wb-library,
+  .wb-settings {
+    width: 190px;
+  }
+}
+@media (max-width: 720px) {
+  .wb-body {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  .wb-canvas {
+    min-height: 460px;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .wb-library,
+  .wb-settings {
+    width: 100%;
+    max-height: 240px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .wb-header [role='status'] {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wb-node {
+    transition: box-shadow 0.16s;
+  }
+  .wb-node:hover {
+    box-shadow: 0 10px 28px #10152c45;
+  }
+}
+
+.wb-tool details {
+  position: relative;
+}
+.wb-context {
+  position: fixed;
+  z-index: 15;
+  width: 225px;
+  background: var(--card);
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 26px #0002;
+}

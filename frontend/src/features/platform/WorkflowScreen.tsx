@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { accountApi } from '../profile/accountApi'
 import { useSession } from '../../stores/session'
+import { WorkflowRuns } from './WorkflowRuns'
 import {
   Confirm,
   Dialog,
@@ -120,7 +121,10 @@ export function WorkflowScreen({
     else next.delete(key)
     setSearch(next, { replace: true })
   }
-  function action(item: Workflow, kind: 'delete' | 'restore' | 'duplicate' | 'deactivate') {
+  function action(
+    item: Workflow,
+    kind: 'delete' | 'restore' | 'duplicate' | 'deactivate' | 'publish' | 'activate',
+  ) {
     const path = root + '/workflows/' + item.id
     const run = () =>
       change.mutate(
@@ -135,6 +139,8 @@ export function WorkflowScreen({
             restore: 'Workflow restored',
             duplicate: 'Workflow duplicated',
             deactivate: 'Workflow deactivated',
+            publish: 'Workflow published',
+            activate: 'Workflow activated',
           }[kind],
         },
         {
@@ -196,6 +202,16 @@ export function WorkflowScreen({
               <button className="button outline" onClick={() => action(item, 'duplicate')}>
                 Duplicate
               </button>
+              {item.status === 'DRAFT' && (
+                <button className="button outline" onClick={() => action(item, 'publish')}>
+                  Publish
+                </button>
+              )}
+              {item.status === 'PUBLISHED' && !item.active && (
+                <button className="button outline" onClick={() => action(item, 'activate')}>
+                  Activate
+                </button>
+              )}
               {item.active && (
                 <button className="button outline" onClick={() => action(item, 'deactivate')}>
                   Deactivate
@@ -244,10 +260,31 @@ export function WorkflowScreen({
                   Edit workflow
                 </button>
               )}
+              {!item.deletedAt && (
+                <Link
+                  className="button primary"
+                  to={route(space.id, 'workflows/' + item.id + '/editor')}
+                >
+                  Open visual editor
+                </Link>
+              )}
+              <Link
+                className="button outline"
+                to={route(space.id, 'workflows/' + item.id + '/versions')}
+              >
+                Version history
+              </Link>
               {itemActions(item)}
               <WorkflowAccess item={item} space={space} members={members.data ?? []} />
-              <p>Publishing and activation require graph validation, coming in Phase 3.</p>
             </section>
+          )}
+          {item && (
+            <WorkflowRuns
+              key={item.id}
+              space={space}
+              workflowId={item.id}
+              deleted={!!item.deletedAt}
+            />
           )}
         </Load>
       ) : (

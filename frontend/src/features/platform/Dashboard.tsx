@@ -27,8 +27,25 @@ type Summary = {
   workflows: Record<'total' | 'active' | 'inactive' | 'draft' | 'published', number>
   activity: Event[]
   health: Record<string, string>
-  executions: null
-  schedules: null
+  executions: {
+    total: number
+    succeeded: number
+    failed: number
+    cancelled: number
+    running: number
+    successRate: number | null
+    averageDurationMs: number | null
+    medianDurationMs: number | null
+    p95DurationMs: number | null
+  }
+  schedules: {
+    id: string
+    name: string
+    workflowId: string
+    workflowName: string
+    nextRunAt: string
+    timeZone: string
+  }[]
 }
 const metrics = [
   ['total', 'Total workflows', '#3B82F6'],
@@ -36,14 +53,7 @@ const metrics = [
   ['inactive', 'Inactive', '#06B6D4'],
   ['draft', 'Drafts', '#F59E0B'],
 ] as const
-const executionMetrics = [
-  'Successful',
-  'Failed',
-  'Running',
-  'Success rate',
-  'Average duration',
-  'Time saved',
-]
+const duration = (value: number | null) => (value === null ? '—' : (value / 1000).toFixed(2) + ' s')
 
 export function Dashboard({ space }: { space: Space }) {
   const user = useSession((state) => state.session?.user)
@@ -61,6 +71,21 @@ export function Dashboard({ space }: { space: Space }) {
   const shown = preferences.data?.widgets ?? []
   const data = summary.data
   const counts = data?.workflows
+  const executions = data?.executions
+  const executionMetrics = executions && [
+    ['Total runs', executions.total],
+    ['Successful', executions.succeeded],
+    ['Failed', executions.failed],
+    ['Cancelled', executions.cancelled],
+    ['Running', executions.running],
+    [
+      'Success rate',
+      executions.successRate === null ? '—' : executions.successRate.toFixed(1) + '%',
+    ],
+    ['Average duration', duration(executions.averageDurationMs)],
+    ['Median duration', duration(executions.medianDurationMs)],
+    ['95th percentile duration', duration(executions.p95DurationMs)],
+  ]
 
   return (
     <>
@@ -254,15 +279,11 @@ export function Dashboard({ space }: { space: Space }) {
                     return (
                       <section key={widget} className="ff-card ff-wide">
                         <h2>Execution analytics</h2>
-                        <p>
-                          Execution trends, most-run workflows and execution metrics arrive in Phase
-                          4.
-                        </p>
                         <dl className="ff-kpis">
-                          {executionMetrics.map((label) => (
+                          {executionMetrics?.map(([label, value]) => (
                             <div key={label}>
                               <dt>{label}</dt>
-                              <dd>Unavailable</dd>
+                              <dd>{value}</dd>
                             </div>
                           ))}
                         </dl>
@@ -275,7 +296,24 @@ export function Dashboard({ space }: { space: Space }) {
                           <h2>Upcoming schedules</h2>
                           <Clock3 size={20} />
                         </div>
-                        <p>Scheduling arrives in Phase 5.</p>
+                        {data?.schedules?.length ? (
+                          <ul>
+                            {data.schedules.map((item) => (
+                              <li key={item.id}>
+                                <Link to={route(space.id, 'workflows') + '/' + item.workflowId}>
+                                  {item.name}
+                                </Link>
+                                {' / '}
+                                {item.workflowName} / {formatDate(item.nextRunAt, item.timeZone)}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>No upcoming schedules.</p>
+                        )}
+                        {space.role === 'ADMIN' && (
+                          <Link to={route(space.id, 'schedules')}>Manage schedules</Link>
+                        )}
                       </section>
                     )
                 }

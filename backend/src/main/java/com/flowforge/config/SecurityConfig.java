@@ -55,7 +55,7 @@ public class SecurityConfig {
                 .accessDeniedHandler((request, response, failure) -> write(json, response, HttpStatus.FORBIDDEN,
                         ApiErrors.problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied.", request, Map.of()))))
             .authorizeHttpRequests(routes -> {
-                routes.requestMatchers("/api/v1/public/status", "/api/v1/public/contact", "/actuator/health",
+                routes.requestMatchers("/api/v1/hooks/*", "/api/v1/public/status", "/api/v1/public/contact", "/actuator/health",
                         "/api/v1/auth/csrf", "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh",
                         "/api/v1/auth/logout", "/api/v1/auth/verify-email", "/api/v1/auth/resend-verification",
                         "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password", "/api/v1/auth/mfa/challenge").permitAll();
@@ -80,7 +80,7 @@ public class SecurityConfig {
         cors.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).toList());
         cors.setAllowCredentials(true);
         cors.setAllowedMethods(List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
-        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-CSRF-TOKEN"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-CSRF-TOKEN", "Idempotency-Key", "Last-Event-ID"));
         cors.setExposedHeaders(List.of("X-Correlation-ID"));
         var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", cors);

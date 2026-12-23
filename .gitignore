@@ -1,4 +1,4 @@
-.phase-tools/
+# Local environment and credentials
 .env
 .env.*
 !.env.example
@@ -6,9 +6,28 @@
 *.pfx
 *.p12
 *.key
-backend/target/
-frontend/node_modules/
-frontend/dist/
-frontend/playwright-report/
-frontend/test-results/
-var/
+
+# Build and test output
+/backend/target/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/playwright-report/
+/frontend/test-results/
+/frontend/coverage/
+/frontend/junit.xml
+/ci-package/
+/scan-input/
+*.tsbuildinfo
+
+# Local application data and development artifacts
+/var/
+/.phase-tools/
+*.log
+*.pid
+
+# Editor and operating system metadata
+/.idea/
+/.vscode/*
+!/.vscode/extensions.json
+.DS_Store
+Thumbs.db

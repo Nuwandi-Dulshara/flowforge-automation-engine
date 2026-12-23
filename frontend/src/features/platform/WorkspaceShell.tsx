@@ -1,9 +1,15 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import {
   Activity,
   ChevronDown,
   FolderTree,
   LayoutDashboard,
+  CalendarClock,
+  Bell,
+  Table2,
+  KeyRound,
+  Plug,
+  Webhook,
   Menu,
   Settings,
   Star,
@@ -31,9 +37,56 @@ import { WorkflowScreen } from './WorkflowScreen'
 import { OrganisationScreen, SettingsScreen, TeamScreen } from './WorkspaceManagement'
 import './platform.css'
 
+const ExecutionHistory = lazy(() => import('./ExecutionHistory'))
+
+const IntegrationsPage = lazy(async () => ({
+  default: (await import('../integrations/IntegrationPages')).IntegrationsPage,
+}))
+const CredentialsPage = lazy(async () => ({
+  default: (await import('../integrations/IntegrationPages')).CredentialsPage,
+}))
+const WebhooksPage = lazy(async () => ({
+  default: (await import('../integrations/IntegrationPages')).WebhooksPage,
+}))
+const SchedulesPage = lazy(async () => ({
+  default: (await import('../integrations/IntegrationPages')).SchedulesPage,
+}))
+
+const NotificationsPage = lazy(async () => ({
+  default: (await import('../integrations/AutomationPages')).NotificationsPage,
+}))
+const TransformationsPage = lazy(async () => ({
+  default: (await import('../integrations/AutomationPages')).TransformationsPage,
+}))
+
+const TemplateMarketplace = lazy(async () => ({
+  default: (await import('../advanced/WorkflowPages')).TemplateMarketplace,
+}))
+
+const AuditPage = lazy(async () => ({
+  default: (await import('../advanced/OperationsPages')).AuditPage,
+}))
+
+const integrationPermissions = (space: Space, page: string) => {
+  if (page === 'integrations' || page === 'credentials' || page === 'transformations')
+    return ['ADMIN', 'DEVELOPER'].includes(space.role)
+  if (page === 'audit') return space.role === 'ADMIN'
+  if (page === 'schedules' || page === 'webhooks') return space.role === 'ADMIN'
+  return true
+}
+
 const sections = [
   ['overview', 'Overview', LayoutDashboard],
   ['workflows', 'All workflows', FlowIcon],
+  ['executions', 'Executions', Activity],
+  ['templates', 'Templates', FolderTree],
+  ['audit', 'Audit logs', Activity],
+  ['integrations', 'Integrations', Plug],
+  ['credentials', 'Credentials', KeyRound],
+  ['webhooks', 'Webhooks', Webhook],
+  ['schedules', 'Schedules', CalendarClock],
+  ['notifications', 'Notifications', Bell],
+  ['transformations', 'Data Transformations', Table2],
   ['folders', 'Workflow folders', FolderTree],
   ['favourites', 'Favourites', Star],
   ['team', 'Team members', Users],
@@ -42,22 +95,8 @@ const sections = [
 ] as const
 const future = [
   ['Workspace', 'Templates · Phase 6'],
-  [
-    'Automation',
-    'Executions · Phase 4',
-    'Schedules · Phase 5',
-    'Webhooks · Phase 5',
-    'Lua scripts · Phase 4',
-    'Data transformations · Phase 4',
-    'Approvals · Future',
-  ],
-  [
-    'Resources',
-    'Integrations · Phase 5',
-    'Credentials · Phase 5',
-    'Global variables · Future',
-    'Notifications · Future',
-  ],
+  ['Automation', 'Lua scripts · Phase 4', 'Approvals · Future'],
+  ['Resources', 'Global variables · Future'],
   ['Monitoring', 'Analytics · Phase 4', 'Application logs · Phase 6', 'Audit logs · Phase 6'],
   ['Administration', 'Backup and recovery · Phase 6'],
 ]
@@ -219,6 +258,11 @@ export function WorkspaceShell() {
               </p>
             )}
             {page === 'overview' && <Dashboard key={space.id} space={space} />}
+            {page === 'executions' && (
+              <Suspense fallback={<p>Loading executions…</p>}>
+                <ExecutionHistory key={space.id} space={space} />
+              </Suspense>
+            )}
             {(page === 'workflows' || page === 'favourites') && (
               <WorkflowScreen
                 key={space.id + page}
@@ -230,6 +274,41 @@ export function WorkspaceShell() {
             {page === 'folders' && <OrganisationScreen key={space.id} space={space} />}
             {page === 'team' && <TeamScreen key={space.id} space={space} />}
             {page === 'settings' && <SettingsScreen key={space.id} space={space} />}
+            {[
+              'integrations',
+              'credentials',
+              'webhooks',
+              'schedules',
+              'notifications',
+              'transformations',
+            ].includes(page) &&
+              (integrationPermissions(space, page) ? (
+                <Suspense fallback={<p role="status">Loading {page}...</p>}>
+                  {page === 'integrations' && <IntegrationsPage key={space.id} space={space} />}
+                  {page === 'credentials' && <CredentialsPage key={space.id} space={space} />}
+                  {page === 'webhooks' && <WebhooksPage key={space.id} space={space} />}
+                  {page === 'schedules' && <SchedulesPage key={space.id} space={space} />}
+                  {page === 'notifications' && <NotificationsPage key={space.id} space={space} />}
+                  {page === 'transformations' && (
+                    <TransformationsPage key={space.id} space={space} />
+                  )}
+                </Suspense>
+              ) : (
+                <p role="alert">You do not have access to this workspace page.</p>
+              ))}
+            {page === 'templates' && (
+              <Suspense fallback={<p role="status">Loading templates...</p>}>
+                <TemplateMarketplace key={space.id} space={space} />
+              </Suspense>
+            )}
+            {page === 'audit' &&
+              (space.role === 'ADMIN' ? (
+                <Suspense fallback={<p role="status">Loading audit logs...</p>}>
+                  <AuditPage key={space.id} space={space} />
+                </Suspense>
+              ) : (
+                <p role="alert">Access denied.</p>
+              ))}
             {page === 'health' && <WorkspaceHealth space={space} />}
             {!active && (
               <p>
@@ -256,12 +335,14 @@ export function WorkspaceShell() {
 function WorkspaceNav({ space, close }: { space: Space; close?: () => void }) {
   return (
     <nav className="ff-nav">
-      {sections.map(([id, label, Icon]) => (
-        <NavLink key={id} to={route(space.id, id)} onClick={close} title={label}>
-          <Icon size={18} aria-hidden="true" />
-          <span>{label}</span>
-        </NavLink>
-      ))}
+      {sections
+        .filter(([id]) => integrationPermissions(space, id))
+        .map(([id, label, Icon]) => (
+          <NavLink key={id} to={route(space.id, id)} onClick={close} title={label}>
+            <Icon size={18} aria-hidden="true" />
+            <span>{label}</span>
+          </NavLink>
+        ))}
       <Link to="/docs" onClick={close} aria-label="Documentation">
         <Zap size={18} />
         <span>Documentation</span>

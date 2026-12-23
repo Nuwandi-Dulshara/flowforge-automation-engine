@@ -12,14 +12,15 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named = "TEST_DB_URL", matches = ".+")
 class SqlServerAcceptanceTest {
     @Test
-    @EnabledIfEnvironmentVariable(named = "TEST_FRESH_DB_URL", matches = "(?i).*;databaseName=FlowForge_Phase2_Fresh(?:;.*)?")
+    @EnabledIfEnvironmentVariable(named = "TEST_FRESH_DB_URL",
+            matches = "(?i).*;databaseName=FlowForge_(?:(?:Phase3|Phase4B|Phase5)_Fresh|Phase6_Fresh(?:_[a-z0-9]+)?)(?:;.*)?")
     void migratesFreshSqlServerDatabase() {
         var url = System.getenv("TEST_FRESH_DB_URL");
         var flyway = Flyway.configure().dataSource(url, System.getenv("TEST_DB_USERNAME"),
                 System.getenv("TEST_DB_PASSWORD")).cleanDisabled(true).load();
         flyway.migrate();
         flyway.validate();
-        assertEquals("11", flyway.info().current().getVersion().getVersion());
+        assertEquals("39", flyway.info().current().getVersion().getVersion());
         assertEquals(0, flyway.migrate().migrationsExecuted);
     }
 
