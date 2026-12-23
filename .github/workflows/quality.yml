@@ -88,7 +88,8 @@ jobs:
 
   browser-and-database:
     needs: [backend, frontend]
-    runs-on: ubuntu-latest
+    # Playwright 1.57's browser dependencies support Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       TEST_DB_URL: 'jdbc:sqlserver://127.0.0.1:1433;databaseName=FlowForge_Test;encrypt=true;trustServerCertificate=true'
