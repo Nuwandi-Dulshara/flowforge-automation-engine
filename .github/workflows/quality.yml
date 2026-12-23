@@ -31,18 +31,18 @@ jobs:
         run: bash ./mvnw --batch-mode --no-transfer-progress verify
       - name: Upload backend test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-test-results
           path: backend/target/surefire-reports/TEST-*.xml
       - name: Upload backend coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-coverage
           path: backend/target/site/jacoco/
           if-no-files-found: error
       - name: Upload backend package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-package
           path: backend/target/flowforge-*.jar
@@ -68,19 +68,19 @@ jobs:
         run: npm run test:coverage -- --reporter=default --reporter=junit --outputFile.junit=junit.xml
       - name: Upload frontend test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-test-results
           path: frontend/junit.xml
       - name: Upload frontend coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage
           path: frontend/coverage/
           if-no-files-found: error
       - run: npm run build
       - name: Upload frontend package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-package
           path: frontend/dist/
@@ -134,7 +134,7 @@ jobs:
         run: bash ./mvnw --batch-mode --no-transfer-progress test
       - name: Upload integration test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: integration-test-results
           path: backend/target/surefire-reports/TEST-*.xml
@@ -157,7 +157,7 @@ jobs:
         run: bash scripts/run-ci-browser.sh
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
