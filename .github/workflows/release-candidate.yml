@@ -1,0 +1,51 @@
+name: Package release candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Verify and package backend
+        working-directory: backend
+        run: bash ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Verify and package frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+      - name: Stage artifacts
+        run: |
+          mkdir candidate
+          cp backend/target/flowforge-*.jar candidate/
+          tar -czf candidate/flowforge-web.tar.gz -C frontend/dist .
+          cp CHANGELOG.md candidate/RELEASE_NOTES.md
+          cp LICENSE candidate/
+          git rev-parse HEAD > candidate/COMMIT
+          (cd candidate && sha256sum *.jar *.tar.gz COMMIT LICENSE RELEASE_NOTES.md > SHA256SUMS)
+      - name: Build deployment images
+        env:
+          FLOWFORGE_ENV_FILE: .env.example
+        run: |
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file .env.example build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowforge-candidate-${{ github.sha }}
+          path: candidate/
+          if-no-files-found: error

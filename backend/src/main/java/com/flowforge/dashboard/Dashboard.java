@@ -2,6 +2,7 @@ package com.flowforge.dashboard;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flowforge.execution.ExecutionAnalytics;
 import com.flowforge.workspace.Workspaces;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,16 +23,18 @@ public class Dashboard {
     private static final Set<String> WIDGETS = Set.of("inventory","activity","health","executions","schedules");
     public record Preferences(@NotNull @Size(max=5) List<@NotNull String> widgets, @Size(max=80) String timeZone) {}
     public record Summary(Map<String,Object> workflows, List<Map<String,Object>> activity,
-                          Object executions, Object schedules, Map<String,String> health) {}
+                          ExecutionAnalytics.Metrics executions, List<Map<String,Object>> schedules, Map<String,String> health) {}
 
     private final JdbcTemplate db;
     private final Workspaces workspaces;
     private final ObjectMapper json;
+    private final ExecutionAnalytics analytics;
 
-    public Dashboard(JdbcTemplate db,Workspaces workspaces,ObjectMapper json) {
+    public Dashboard(JdbcTemplate db,Workspaces workspaces,ObjectMapper json,ExecutionAnalytics analytics) {
         this.db=db;
         this.workspaces=workspaces;
         this.json=json;
+        this.analytics=analytics;
     }
 
     public Summary summary(UUID workspace,UUID user,int days) {
@@ -44,7 +47,15 @@ public class Dashboard {
                     COUNT(CASE WHEN lifecycle_status='PUBLISHED' THEN 1 END) AS published
                 FROM workflows w WHERE w.workspace_id=? AND w.deleted_at IS NULL
                 """ + com.flowforge.workflow.Workflows.VISIBLE,workspace.toString(),user.toString(),user.toString());
-        return new Summary(counts,activity(workspace,user,days,""),null,null,Map.of("api","UP","database","UP"));
+        var upcoming = db.queryForList("""
+                SELECT TOP (5) s.id,s.name,w.id AS workflowId,w.name AS workflowName,
+                    CONVERT(varchar(33),s.next_run_at,126) + 'Z' AS nextRunAt,s.time_zone AS timeZone
+                FROM integration_schedules s JOIN workflows w ON w.id=s.workflow_id AND w.workspace_id=s.workspace_id
+                WHERE s.workspace_id=? AND s.enabled=1 AND s.next_run_at IS NOT NULL AND w.deleted_at IS NULL
+                """ + com.flowforge.workflow.Workflows.VISIBLE + " ORDER BY s.next_run_at,s.id",
+                workspace.toString(), user.toString(), user.toString());
+        return new Summary(counts,activity(workspace,user,days,""),analytics.totals(workspace,user,days,null),upcoming,
+                Map.of("api","UP","database","UP"));
     }
 
     public List<Map<String,Object>> activity(UUID workspace,UUID user,int days,String type) {

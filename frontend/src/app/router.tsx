@@ -10,7 +10,6 @@ import {
 import { restoreSession, useSession } from '../stores/session'
 import { Spinner } from '../components/ui'
 import { ThemeToggle } from '../components/ui/ThemeToggle'
-import { AuthPage } from '../features/auth/AuthPage'
 import { api } from '../lib/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -23,7 +22,18 @@ function Layout() {
   }, [hash])
   return (
     <>
-      <a className="skip" href="#content">
+      <a
+        className="skip"
+        href="#content"
+        onClick={(event) => {
+          const content = document.getElementById('content')
+          if (!content) return
+          event.preventDefault()
+          content.tabIndex = -1
+          content.focus()
+          content.scrollIntoView()
+        }}
+      >
         Skip to content
       </a>
       <Outlet />
@@ -105,7 +115,10 @@ function Protected() {
               <Link to="/app/profile">Profile</Link>
               <Link to="/app/security">Security</Link>
               {useSession.getState().session?.user.roles.includes('SUPER_ADMIN') && (
-                <Link to="/app/admin/users">Users</Link>
+                <>
+                  <Link to="/app/admin/users">Users</Link>
+                  <Link to="/app/admin/system-health">System health</Link>
+                </>
               )}
             </nav>
           </details>
@@ -114,7 +127,10 @@ function Protected() {
             <Link to="/app/profile">Profile</Link>
             <Link to="/app/security">Security</Link>
             {useSession.getState().session?.user.roles.includes('SUPER_ADMIN') && (
-              <Link to="/app/admin/users">Users</Link>
+              <>
+                <Link to="/app/admin/users">Users</Link>
+                <Link to="/app/admin/system-health">System health</Link>
+              </>
             )}
           </>
         )}
@@ -158,7 +174,10 @@ export const router = createBrowserRouter([
         ] as const
       ).map((mode) => ({
         path: mode,
-        element: <AuthPage key={mode} mode={mode} />,
+        lazy: async () => {
+          const { AuthPage } = await import('../features/auth/AuthPage')
+          return { Component: () => <AuthPage mode={mode} /> }
+        },
       })),
       {
         path: 'docs',
@@ -184,6 +203,19 @@ export const router = createBrowserRouter([
             }),
           },
           {
+            path: 'workspaces/:workspaceId/workflows/:workflowId/editor',
+            lazy: async () => ({
+              Component: (await import('../features/workflow-builder/WorkflowEditor'))
+                .WorkflowEditor,
+            }),
+          },
+          {
+            path: 'workspaces/:workspaceId/workflows/:workflowId/versions',
+            lazy: async () => ({
+              Component: (await import('../features/advanced/WorkflowPages')).VersionHistory,
+            }),
+          },
+          {
             path: 'workspaces/:workspaceId/:page?/:workflowId?',
             lazy: async () => ({
               Component: (await import('../features/platform/WorkspaceShell')).WorkspaceShell,
@@ -205,6 +237,24 @@ export const router = createBrowserRouter([
             path: 'security',
             lazy: async () => ({
               Component: (await import('../pages/protected/SecurityPage')).SecurityPage,
+            }),
+          },
+          {
+            path: 'admin/system-health',
+            lazy: async () => ({
+              Component: (await import('../features/advanced/OperationsPages')).SystemHealth,
+            }),
+          },
+          {
+            path: 'admin/backup-recovery',
+            lazy: async () => ({
+              Component: (await import('../features/advanced/OperationsPages')).BackupRecoveryPage,
+            }),
+          },
+          {
+            path: 'admin/security-events',
+            lazy: async () => ({
+              Component: (await import('../features/advanced/OperationsPages')).SecurityEventsPage,
             }),
           },
           {

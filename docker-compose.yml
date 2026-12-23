@@ -1,0 +1,18 @@
+services:
+  api:
+    build: ./backend
+    env_file:
+      - ${FLOWFORGE_ENV_FILE:-.env.production}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      AVATAR_DIRECTORY: /var/lib/flowforge/avatars
+    volumes:
+      - avatars:/var/lib/flowforge/avatars
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${FLOWFORGE_WEB_PORT:-8080}:8080"
+    depends_on:
+      - api
+volumes:
+  avatars:

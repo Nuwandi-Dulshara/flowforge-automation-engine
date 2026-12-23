@@ -1,6 +1,9 @@
 package com.flowforge.workflow;
 
 import com.flowforge.workspace.Workspaces;
+import com.flowforge.builder.GraphValidation;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -45,9 +48,16 @@ public class Workflows {
     private final JdbcTemplate db;
     private final Workspaces workspaces;
 
-    public Workflows(JdbcTemplate db, Workspaces workspaces) {
+    private final GraphValidation graphValidation;
+    private final ObjectMapper json;
+    private final WorkflowVersionStore versions;
+
+    public Workflows(JdbcTemplate db, Workspaces workspaces, GraphValidation graphValidation, ObjectMapper json, WorkflowVersionStore versions) {
         this.db = db;
         this.workspaces = workspaces;
+        this.graphValidation = graphValidation;
+        this.json = json;
+        this.versions = versions;
     }
 
     public Page list(UUID workspace, UUID user, String q, Status status, Boolean active, UUID folder,
@@ -168,11 +178,25 @@ public class Workflows {
 
     public void lifecycle(UUID workspace,UUID user,UUID id,String action,long version) {
         var current = writable(workspace,user,id,"restore".equals(action));
+        Long publication = null;
+        if ("publish".equals(action)) {
+            if (((Number) current.get("version")).longValue() != version) changed(0);
+            var definition = validateLifecycleGraph(workspace, id);
+            if ("PUBLISHED".equals(current.get("status"))
+                    && versions.published(workspace, id).definition().equals(definition.toString())) return;
+            publication = versions.append(id, user, version, "Publication", "", definition, true);
+        }
+        if ("activate".equals(action)) {
+            if ("activate".equals(action) && !"PUBLISHED".equals(current.get("status"))) {
+                throw conflict("Publish this workflow before activating it.");
+            }
+        }
         var assignment = switch (action) {
             case "delete" -> "deleted_at=SYSUTCDATETIME(),active=0";
             case "restore" -> "deleted_at=NULL,active=0";
             case "deactivate" -> "active=0";
-            case "publish", "activate" -> throw conflict("Publish and activate require graph validation in Phase 3.");
+            case "publish" -> "lifecycle_status='PUBLISHED',published_version=" + publication;
+            case "activate" -> "active=1";
             default -> throw missing();
         };
         changed(db.update("UPDATE workflows SET " + assignment + """
@@ -181,10 +205,25 @@ public class Workflows {
         var activity = switch (action) {
             case "delete" -> "WORKFLOW_DELETED";
             case "restore" -> "WORKFLOW_RESTORED";
+            case "publish" -> "WORKFLOW_PUBLISHED";
+            case "activate" -> "WORKFLOW_ACTIVATED";
             default -> "WORKFLOW_DEACTIVATED";
         };
         record(workspace,user,id,activity,current.get("visibility").toString(),
                 UUID.fromString(current.get("ownerId").toString()));
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode validateLifecycleGraph(UUID workspace, UUID id) {
+        var raw = db.queryForObject("SELECT definition_json FROM workflows WHERE id=? AND workspace_id=?",
+                String.class, id.toString(), workspace.toString());
+        try {
+            var definition = json.readTree(raw);
+            var result = graphValidation.validate(definition);
+            if (!result.valid()) throw conflict(result.errors().getFirst().message());
+            return definition;
+        } catch (JsonProcessingException invalid) {
+            throw conflict("The saved workflow definition is invalid.");
+        }
     }
 
     public Map<String,Object> tags(UUID workspace,UUID user,UUID id,TagInput input) {

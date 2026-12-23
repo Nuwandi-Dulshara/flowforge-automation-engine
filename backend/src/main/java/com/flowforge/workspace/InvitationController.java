@@ -6,7 +6,6 @@ import java.util.Map;
 import com.flowforge.security.AccountPrincipal;
 import jakarta.validation.Valid;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 

@@ -121,6 +121,10 @@ public class Workspaces {
                         workspace.toString(), target.toString())
                 : db.update("UPDATE workspace_members SET role=?,updated_at=SYSUTCDATETIME() WHERE workspace_id=? AND user_id=?",
                         role.name(), workspace.toString(), target.toString());
+        if (role == null || role == Role.VIEWER) {
+            db.update("DELETE FROM integration_credential_grants WHERE workspace_id=? AND user_id=?",
+                    workspace.toString(), target.toString());
+        }
         if (affected == 0) throw missing();
         activity(workspace, user, role == null ? "MEMBER_REMOVED" : "MEMBER_ROLE_CHANGED", "member", target, null);
     }

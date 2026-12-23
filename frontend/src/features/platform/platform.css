@@ -403,3 +403,15 @@
 .app-account-menu nav a {
   padding: 0.35rem;
 }
+
+.ff-code {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+}

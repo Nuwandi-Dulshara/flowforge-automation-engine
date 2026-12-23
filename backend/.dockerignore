@@ -1,0 +1,6 @@
+*
+!target/
+target/*
+!target/flowforge-*.jar
+!Dockerfile
+!lua-worker.Dockerfile
